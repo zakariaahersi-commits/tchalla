@@ -1,19 +1,32 @@
-/* Global styles */
+/* ========================================
+   SHIPPA — Behavioral Execution Software
+   Dark Mode. Confrontational. No Mercy.
+   ======================================== */
+
 :root {
-  --bg-color: #1a1a2e;
-  --surface-color: #16213e;
-  --surface-hover: #1f3460;
-  --primary-color: #e94560;
-  --primary-hover: #ff6b6b;
-  --success-color: #4ade80;
-  --warning-color: #fbbf24;
-  --error-color: #ef4444;
-  --text-primary: #f8f9fa;
-  --text-secondary: #a0aec0;
-  --text-muted: #6b7280;
-  --border-color: #2d3748;
-  --border-radius: 8px;
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-card: #161616;
+  --bg-card-hover: #1c1c1c;
+  --bg-input: #0f0f0f;
+  --text-primary: #f0f0f0;
+  --text-secondary: #888888;
+  --text-muted: #555555;
+  --accent-red: #ff2d2d;
+  --accent-red-glow: rgba(255, 45, 45, 0.3);
+  --accent-green: #00ff88;
+  --accent-green-glow: rgba(0, 255, 136, 0.2);
+  --accent-orange: #ff8800;
+  --accent-orange-glow: rgba(255, 136, 0, 0.2);
+  --accent-blue: #3b82f6;
+  --accent-purple: #a855f7;
+  --border: #222222;
+  --border-light: #2a2a2a;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
 }
 
 * {
@@ -28,11 +41,12 @@ body {
 }
 
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: var(--bg-color);
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
@@ -42,12 +56,11 @@ body {
 }
 
 a {
-  color: var(--primary-color);
+  color: var(--accent-blue);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--primary-hover);
   text-decoration: underline;
 }
 
@@ -55,17 +68,4 @@ button {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-}
-
-/* Utility classes */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
 }

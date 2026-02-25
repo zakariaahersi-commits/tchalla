@@ -1,66 +1,7 @@
-// API client for admin endpoints
-// Authentication is handled by Cloudflare Access (JWT in cookies)
+// Shippa API client
+// MVP uses localStorage — this module is the future API integration point
 
-const API_BASE = '/api/admin';
-
-export interface PendingDevice {
-  requestId: string;
-  deviceId: string;
-  displayName?: string;
-  platform?: string;
-  clientId?: string;
-  clientMode?: string;
-  role?: string;
-  roles?: string[];
-  scopes?: string[];
-  remoteIp?: string;
-  ts: number;
-}
-
-export interface PairedDevice {
-  deviceId: string;
-  displayName?: string;
-  platform?: string;
-  clientId?: string;
-  clientMode?: string;
-  role?: string;
-  roles?: string[];
-  scopes?: string[];
-  createdAtMs: number;
-  approvedAtMs: number;
-}
-
-export interface DeviceListResponse {
-  pending: PendingDevice[];
-  paired: PairedDevice[];
-  raw?: string;
-  stderr?: string;
-  parseError?: string;
-  error?: string;
-}
-
-export interface ApproveResponse {
-  success: boolean;
-  requestId: string;
-  message?: string;
-  stdout?: string;
-  stderr?: string;
-  error?: string;
-}
-
-export interface ApproveAllResponse {
-  approved: string[];
-  failed: Array<{ requestId: string; success: boolean; error?: string }>;
-  message?: string;
-  error?: string;
-}
-
-export class AuthError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'AuthError';
-  }
-}
+const API_BASE = '/api/shippa';
 
 async function apiRequest<T>(path: string, options: globalThis.RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -72,68 +13,54 @@ async function apiRequest<T>(path: string, options: globalThis.RequestInit = {})
     },
   } as globalThis.RequestInit);
 
-  if (response.status === 401) {
-    throw new AuthError('Unauthorized - please log in via Cloudflare Access');
-  }
-
-  const data = (await response.json()) as T & { error?: string };
-
   if (!response.ok) {
+    const data = (await response.json()) as { error?: string };
     throw new Error(data.error || `API error: ${response.status}`);
   }
 
-  return data;
+  return (await response.json()) as T;
 }
 
-export async function listDevices(): Promise<DeviceListResponse> {
-  return apiRequest<DeviceListResponse>('/devices');
+export interface CreateChallengeRequest {
+  idea: string;
+  targetUser: string;
+  painPoint: string;
 }
 
-export async function approveDevice(requestId: string): Promise<ApproveResponse> {
-  return apiRequest<ApproveResponse>(`/devices/${requestId}/approve`, {
+export interface ChallengeResponse {
+  id: string;
+  status: string;
+  currentDay: number;
+  points: number;
+}
+
+export async function createChallenge(data: CreateChallengeRequest): Promise<ChallengeResponse> {
+  return apiRequest<ChallengeResponse>('/challenges', {
     method: 'POST',
+    body: JSON.stringify(data),
   });
 }
 
-export async function approveAllDevices(): Promise<ApproveAllResponse> {
-  return apiRequest<ApproveAllResponse>('/devices/approve-all', {
+export async function getChallenge(id: string): Promise<ChallengeResponse> {
+  return apiRequest<ChallengeResponse>(`/challenges/${id}`);
+}
+
+export async function submitProof(
+  challengeId: string,
+  proof: { type: string; content: string },
+): Promise<{ success: boolean }> {
+  return apiRequest<{ success: boolean }>(`/challenges/${challengeId}/proof`, {
     method: 'POST',
+    body: JSON.stringify(proof),
   });
 }
 
-export interface RestartGatewayResponse {
-  success: boolean;
-  message?: string;
-  error?: string;
-}
-
-export async function restartGateway(): Promise<RestartGatewayResponse> {
-  return apiRequest<RestartGatewayResponse>('/gateway/restart', {
+export async function makeDecision(
+  challengeId: string,
+  decision: string,
+): Promise<{ success: boolean }> {
+  return apiRequest<{ success: boolean }>(`/challenges/${challengeId}/decision`, {
     method: 'POST',
-  });
-}
-
-export interface StorageStatusResponse {
-  configured: boolean;
-  missing?: string[];
-  lastSync: string | null;
-  message: string;
-}
-
-export async function getStorageStatus(): Promise<StorageStatusResponse> {
-  return apiRequest<StorageStatusResponse>('/storage');
-}
-
-export interface SyncResponse {
-  success: boolean;
-  message?: string;
-  lastSync?: string;
-  error?: string;
-  details?: string;
-}
-
-export async function triggerSync(): Promise<SyncResponse> {
-  return apiRequest<SyncResponse>('/storage/sync', {
-    method: 'POST',
+    body: JSON.stringify({ decision }),
   });
 }
