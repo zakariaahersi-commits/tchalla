@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYQQA - The Creator Ownership Playbook | Retro Animation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+  :root {
+    --dos-green: #33ff33;
+    --dos-amber: #ffb000;
+    --dos-bg: #000000;
+    --win95-gray: #c0c0c0;
+    --win95-dark: #808080;
+    --win95-white: #ffffff;
+    --win95-navy: #000080;
+    --win95-teal: #008080;
+    --win95-blue: #0000aa;
+    --win95-btn-light: #dfdfdf;
+    --win95-btn-shadow: #404040;
+    --byqqa-accent: #ff6b35;
+    --byqqa-gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    font-family: 'VT323', monospace;
+  }
+
+  /* ====== SCENE CONTAINER ====== */
+  .scene {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ====== SCANLINE OVERLAY ====== */
+  .scanlines {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.15) 0px,
+      rgba(0,0,0,0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .crt-effect {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
+  }
+
+  /* ====== SCENE 1: BIOS POST ====== */
+  #scene-bios {
+    background: #000;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 60px;
+    color: var(--dos-green);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  #bios-text {
+    white-space: pre-wrap;
+    font-family: 'VT323', monospace;
+  }
+
+  .bios-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 18px;
+    background: var(--dos-green);
+    animation: blink 0.5s step-end infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* ====== SCENE 2: DOS BOOT ====== */
+  #scene-dos {
+    background: #000;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 60px;
+    color: var(--dos-amber);
+    font-size: 20px;
+    line-height: 1.8;
+  }
+
+  #dos-text {
+    white-space: pre-wrap;
+    font-family: 'VT323', monospace;
+  }
+
+  .dos-cursor {
+    display: inline-block;
+    width: 12px;
+    height: 20px;
+    background: var(--dos-amber);
+    animation: blink 0.5s step-end infinite;
+    vertical-align: middle;
+  }
+
+  /* ====== SCENE 3: WIN95 BOOT ====== */
+  #scene-win95-boot {
+    background: #000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .win95-logo-container {
+    text-align: center;
+  }
+
+  .win95-flag {
+    display: grid;
+    grid-template-columns: 60px 60px;
+    grid-template-rows: 60px 60px;
+    gap: 6px;
+    margin: 0 auto 30px;
+    transform: scale(0);
+    animation: flagAppear 1s ease-out forwards;
+  }
+
+  .win95-flag div:nth-child(1) { background: #ff0000; }
+  .win95-flag div:nth-child(2) { background: #00ff00; }
+  .win95-flag div:nth-child(3) { background: #0000ff; }
+  .win95-flag div:nth-child(4) { background: #ffff00; }
+
+  .win95-flag div {
+    transform: perspective(200px) rotateY(-15deg);
+  }
+
+  @keyframes flagAppear {
+    0% { transform: scale(0) rotate(-180deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .win95-boot-text {
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    letter-spacing: 4px;
+    opacity: 0;
+    animation: fadeIn 0.8s 0.5s forwards;
+  }
+
+  .win95-progress-container {
+    width: 300px;
+    height: 24px;
+    border: 2px solid #555;
+    margin-top: 30px;
+    background: #000;
+    opacity: 0;
+    animation: fadeIn 0.8s 1s forwards;
+  }
+
+  .win95-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--win95-teal);
+    animation: progressFill 2.5s 1.2s ease-in-out forwards;
+  }
+
+  @keyframes progressFill {
+    0% { width: 0%; }
+    30% { width: 25%; }
+    50% { width: 60%; }
+    80% { width: 85%; }
+    100% { width: 100%; }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* ====== SCENE 4: WIN95 DESKTOP ====== */
+  #scene-desktop {
+    background: var(--win95-teal);
+    flex-direction: column;
+    position: relative;
+  }
+
+  .desktop-icons {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .desktop-icon .icon-img {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    image-rendering: pixelated;
+  }
+
+  .desktop-icon span {
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    text-align: center;
+    max-width: 80px;
+  }
+
+  /* Taskbar */
+  .taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 36px;
+    background: var(--win95-gray);
+    border-top: 2px solid var(--win95-white);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    gap: 4px;
+    z-index: 100;
+  }
+
+  .start-button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 4px 10px;
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-btn-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+  }
+
+  .start-flag {
+    display: grid;
+    grid-template-columns: 7px 7px;
+    grid-template-rows: 7px 7px;
+    gap: 1px;
+  }
+  .start-flag div:nth-child(1) { background: #ff0000; }
+  .start-flag div:nth-child(2) { background: #00ff00; }
+  .start-flag div:nth-child(3) { background: #0000ff; }
+  .start-flag div:nth-child(4) { background: #ffff00; }
+
+  .taskbar-clock {
+    margin-left: auto;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    padding: 0 10px;
+    border: 2px inset var(--win95-btn-light);
+    height: 24px;
+    display: flex;
+    align-items: center;
+    background: var(--win95-gray);
+  }
+
+  /* ====== WIN95 WINDOW ====== */
+  .win95-window {
+    position: absolute;
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-white);
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: scale(0.3);
+    transition: all 0.3s ease-out;
+  }
+
+  .win95-window.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .window-titlebar {
+    background: linear-gradient(90deg, var(--win95-navy), #1084d0);
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+
+  .window-titlebar .title-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .window-controls {
+    display: flex;
+    gap: 2px;
+  }
+
+  .window-btn {
+    width: 18px;
+    height: 18px;
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-btn-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: 'VT323', monospace;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .window-body {
+    padding: 12px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ====== SCENE 5: NOTEPAD - PLAYBOOK INTRO ====== */
+  .notepad-window {
+    width: 700px;
+    min-height: 450px;
+    top: 30px;
+    left: 80px;
+  }
+
+  .notepad-menubar {
+    background: var(--win95-gray);
+    padding: 2px 6px;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    border-bottom: 1px solid #808080;
+    display: flex;
+    gap: 16px;
+  }
+
+  .notepad-menubar span {
+    cursor: pointer;
+  }
+  .notepad-menubar span:first-child {
+    text-decoration: underline;
+  }
+
+  .notepad-content {
+    background: white;
+    color: #000;
+    padding: 8px;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 360px;
+    white-space: pre-wrap;
+    overflow: hidden;
+  }
+
+  .typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: #000;
+    animation: blink 0.6s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  /* ====== SCENE 6: COMMAND PROMPT - STATS ====== */
+  .cmd-window {
+    width: 720px;
+    min-height: 420px;
+    top: 40px;
+    left: 100px;
+  }
+
+  .cmd-content {
+    background: #000;
+    color: var(--dos-green);
+    padding: 10px;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 360px;
+    white-space: pre-wrap;
+  }
+
+  /* ====== SCENE 7: EXPLORER - PLAYBOOK CHAPTERS ====== */
+  .explorer-window {
+    width: 680px;
+    min-height: 440px;
+    top: 35px;
+    left: 90px;
+  }
+
+  .explorer-toolbar {
+    background: var(--win95-gray);
+    padding: 4px 8px;
+    border-bottom: 1px solid #808080;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+  }
+
+  .explorer-toolbar .addr-bar {
+    flex: 1;
+    background: white;
+    border: 2px inset var(--win95-btn-light);
+    padding: 2px 6px;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+  }
+
+  .explorer-body {
+    display: flex;
+    min-height: 340px;
+  }
+
+  .explorer-sidebar {
+    width: 180px;
+    background: white;
+    border-right: 2px inset var(--win95-btn-light);
+    padding: 8px;
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    color: #000;
+    line-height: 1.8;
+  }
+
+  .explorer-sidebar .folder-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .explorer-main {
+    flex: 1;
+    background: white;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-content: flex-start;
+  }
+
+  .file-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 80px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .file-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .file-item .file-icon {
+    font-size: 36px;
+    image-rendering: pixelated;
+  }
+
+  .file-item span {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: #000;
+    word-break: break-word;
+  }
+
+  /* ====== SCENE 8: DIALOG BOXES ====== */
+  .dialog-window {
+    width: 500px;
+    min-height: 200px;
+  }
+
+  .dialog-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .dialog-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+  }
+
+  .dialog-text {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #000;
+  }
+
+  .dialog-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 20px 16px;
+  }
+
+  .dialog-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 6px 20px;
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-btn-light);
+    cursor: pointer;
+    min-width: 80px;
+  }
+
+  .dialog-btn.primary {
+    border: 3px solid #000;
+  }
+
+  /* ====== SCENE 9: PAINT - BRAND VISUAL ====== */
+  .paint-window {
+    width: 750px;
+    min-height: 480px;
+    top: 20px;
+    left: 70px;
+  }
+
+  .paint-toolbar {
+    background: var(--win95-gray);
+    padding: 2px;
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid #808080;
+  }
+
+  .paint-tool {
+    width: 24px;
+    height: 24px;
+    border: 2px outset var(--win95-btn-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .paint-canvas-area {
+    display: flex;
+    min-height: 380px;
+  }
+
+  .paint-side-tools {
+    width: 50px;
+    background: var(--win95-gray);
+    border-right: 1px solid #808080;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .paint-canvas {
+    flex: 1;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .paint-color-palette {
+    height: 40px;
+    background: var(--win95-gray);
+    border-top: 1px solid #808080;
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .color-swatch {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #000;
+    cursor: pointer;
+  }
+
+  /* Paint animation elements */
+  .paint-drawing {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .paint-text-animated {
+    position: absolute;
+    font-family: 'Press Start 2P', monospace;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .paint-text-animated.visible {
+    opacity: 1;
+  }
+
+  /* ====== SCENE 10: BSOD / GLITCH ====== */
+  #scene-bsod {
+    background: var(--win95-blue);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+  }
+
+  .bsod-content {
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    line-height: 2;
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .bsod-title {
+    background: var(--win95-gray);
+    color: var(--win95-blue);
+    padding: 2px 16px;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 30px;
+    font-size: 22px;
+  }
+
+  /* ====== SCENE 11: FINAL BRAND CTA ====== */
+  #scene-finale {
+    background: #000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .finale-byqqa {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 72px;
+    color: var(--byqqa-accent);
+    text-shadow: 4px 4px 0 #000, -1px -1px 0 var(--byqqa-gold);
+    opacity: 0;
+    transform: scale(3);
+    transition: all 1s ease-out;
+    letter-spacing: 8px;
+  }
+
+  .finale-byqqa.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .finale-tagline {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    color: var(--dos-green);
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.8s 0.5s;
+    letter-spacing: 3px;
+  }
+
+  .finale-tagline.visible {
+    opacity: 1;
+  }
+
+  .finale-sub {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--win95-gray);
+    margin-top: 30px;
+    opacity: 0;
+    transition: opacity 0.8s 1s;
+  }
+
+  .finale-sub.visible {
+    opacity: 1;
+  }
+
+  .finale-url {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--byqqa-gold);
+    margin-top: 40px;
+    opacity: 0;
+    transition: opacity 0.8s 1.5s;
+    letter-spacing: 2px;
+  }
+
+  .finale-url.visible {
+    opacity: 1;
+  }
+
+  /* ====== GLITCH EFFECTS ====== */
+  .glitch-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0;
+  }
+
+  .glitch-overlay.active {
+    animation: glitchFlash 0.15s steps(2) 3;
+  }
+
+  @keyframes glitchFlash {
+    0% { opacity: 0; background: transparent; }
+    25% { opacity: 1; background: rgba(255,0,0,0.1); transform: translateX(-3px); }
+    50% { opacity: 1; background: rgba(0,255,0,0.1); transform: translateX(3px); }
+    75% { opacity: 1; background: rgba(0,0,255,0.1); transform: translateY(-2px); }
+    100% { opacity: 0; background: transparent; transform: translate(0); }
+  }
+
+  /* ====== PIXEL ART ELEMENTS ====== */
+  .pixel-art {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+  }
+
+  /* ====== HOURGLASS CURSOR ====== */
+  .waiting * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%E2%8C%9B%3C/text%3E%3C/svg%3E") 12 12, wait;
+  }
+
+  /* ====== AUDIO INDICATOR ====== */
+  .audio-indicator {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 10000;
+    background: rgba(0,0,0,0.7);
+    color: var(--dos-green);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    padding: 6px 12px;
+    border: 1px solid var(--dos-green);
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  .audio-indicator:hover {
+    opacity: 1;
+  }
+
+  /* ====== PROGRESS BAR BOTTOM ====== */
+  .video-progress {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: var(--byqqa-accent);
+    z-index: 10001;
+    transition: width 0.5s linear;
+  }
+</style>
+</head>
+<body>
+
+<!-- Overlay Effects -->
+<div class="scanlines"></div>
+<div class="crt-effect"></div>
+<div class="glitch-overlay" id="glitchOverlay"></div>
+<div class="video-progress" id="videoProgress"></div>
+
+<div class="audio-indicator" id="audioToggle" title="Click to toggle audio">
+  [SFX: ON] Press to toggle
+</div>
+
+<!-- ====== SCENE 1: BIOS POST ====== -->
+<div class="scene" id="scene-bios">
+  <div id="bios-text"></div>
+</div>
+
+<!-- ====== SCENE 2: DOS PROMPT ====== -->
+<div class="scene" id="scene-dos">
+  <div id="dos-text"></div>
+</div>
+
+<!-- ====== SCENE 3: WIN95 BOOT ====== -->
+<div class="scene" id="scene-win95-boot">
+  <div class="win95-logo-container">
+    <div class="win95-flag">
+      <div></div><div></div><div></div><div></div>
+    </div>
+    <div class="win95-boot-text">BYQQA OS 95</div>
+    <div class="win95-progress-container">
+      <div class="win95-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== SCENE 4: DESKTOP WITH WINDOWS ====== -->
+<div class="scene" id="scene-desktop">
+  <div class="desktop-icons">
+    <div class="desktop-icon" id="icon-playbook">
+      <div class="icon-img">&#128221;</div>
+      <span>Playbook.txt</span>
+    </div>
+    <div class="desktop-icon" id="icon-data">
+      <div class="icon-img">&#128202;</div>
+      <span>Creator_Stats.exe</span>
+    </div>
+    <div class="desktop-icon" id="icon-explorer">
+      <div class="icon-img">&#128193;</div>
+      <span>Ownership_Files</span>
+    </div>
+    <div class="desktop-icon" id="icon-paint">
+      <div class="icon-img">&#127912;</div>
+      <span>BYQQA_Art.bmp</span>
+    </div>
+    <div class="desktop-icon" id="icon-recycle">
+      <div class="icon-img">&#128465;</div>
+      <span>Recycle Bin</span>
+    </div>
+  </div>
+
+  <!-- NOTEPAD WINDOW -->
+  <div class="win95-window notepad-window" id="notepad-win">
+    <div class="window-titlebar">
+      <div class="title-text">&#128196; Playbook.txt - Notepad</div>
+      <div class="window-controls">
+        <div class="window-btn">_</div>
+        <div class="window-btn">&#9633;</div>
+        <div class="window-btn">X</div>
+      </div>
+    </div>
+    <div class="notepad-menubar">
+      <span>File</span><span>Edit</span><span>Search</span><span>Help</span>
+    </div>
+    <div class="window-body notepad-content" id="notepad-content"></div>
+  </div>
+
+  <!-- CMD WINDOW -->
+  <div class="win95-window cmd-window" id="cmd-win">
+    <div class="window-titlebar" style="background: linear-gradient(90deg, #000 0%, #444 100%);">
+      <div class="title-text">&#9000; C:\BYQQA\Creator_Stats.exe</div>
+      <div class="window-controls">
+        <div class="window-btn">_</div>
+        <div class="window-btn">&#9633;</div>
+        <div class="window-btn">X</div>
+      </div>
+    </div>
+    <div class="window-body cmd-content" id="cmd-content"></div>
+  </div>
+
+  <!-- EXPLORER WINDOW -->
+  <div class="win95-window explorer-window" id="explorer-win">
+    <div class="window-titlebar">
+      <div class="title-text">&#128193; C:\BYQQA\Ownership_Playbook</div>
+      <div class="window-controls">
+        <div class="window-btn">_</div>
+        <div class="window-btn">&#9633;</div>
+        <div class="window-btn">X</div>
+      </div>
+    </div>
+    <div class="explorer-toolbar">
+      <span>&#11013;</span>
+      <span>&#10145;</span>
+      <span>&#11014;</span>
+      <div class="addr-bar">C:\BYQQA\Ownership_Playbook\</div>
+    </div>
+    <div class="explorer-body">
+      <div class="explorer-sidebar" id="explorer-sidebar"></div>
+      <div class="explorer-main" id="explorer-main"></div>
+    </div>
+  </div>
+
+  <!-- PAINT WINDOW -->
+  <div class="win95-window paint-window" id="paint-win">
+    <div class="window-titlebar">
+      <div class="title-text">&#127912; BYQQA_Vision.bmp - Paint</div>
+      <div class="window-controls">
+        <div class="window-btn">_</div>
+        <div class="window-btn">&#9633;</div>
+        <div class="window-btn">X</div>
+      </div>
+    </div>
+    <div class="notepad-menubar">
+      <span>File</span><span>Edit</span><span>View</span><span>Image</span><span>Colors</span><span>Help</span>
+    </div>
+    <div class="paint-canvas-area">
+      <div class="paint-side-tools">
+        <div class="paint-tool">&#9999;</div>
+        <div class="paint-tool">&#9608;</div>
+        <div class="paint-tool">&#9675;</div>
+        <div class="paint-tool">A</div>
+        <div class="paint-tool">&#128167;</div>
+        <div class="paint-tool">&#10006;</div>
+      </div>
+      <div class="paint-canvas" id="paint-canvas">
+        <canvas id="paintCanvasEl" width="680" height="350"></canvas>
+      </div>
+    </div>
+    <div class="paint-color-palette" id="colorPalette"></div>
+  </div>
+
+  <!-- DIALOG WINDOW -->
+  <div class="win95-window dialog-window" id="dialog-win" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+    <div class="window-titlebar">
+      <div class="title-text">&#9888; BYQQA System Message</div>
+      <div class="window-controls">
+        <div class="window-btn">X</div>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-icon">&#128161;</div>
+      <div class="dialog-text" id="dialog-text"></div>
+    </div>
+    <div class="dialog-buttons">
+      <div class="dialog-btn primary" id="dialog-ok">SUBSCRIBE</div>
+      <div class="dialog-btn">LATER</div>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <div class="taskbar">
+    <div class="start-button">
+      <div class="start-flag"><div></div><div></div><div></div><div></div></div>
+      Start
+    </div>
+    <div class="taskbar-clock" id="taskbar-clock">4:20 PM</div>
+  </div>
+</div>
+
+<!-- ====== SCENE: BSOD ====== -->
+<div class="scene" id="scene-bsod">
+  <div class="bsod-content">
+    <div class="bsod-title">BYQQA</div>
+    <div id="bsod-text"></div>
+  </div>
+</div>
+
+<!-- ====== SCENE: FINALE ====== -->
+<div class="scene" id="scene-finale">
+  <div class="finale-byqqa" id="finale-logo">BYQQA</div>
+  <div class="finale-tagline" id="finale-tagline">FROM CONTENT TO CAPITAL_</div>
+  <div class="finale-sub" id="finale-sub">The Creator Ownership Playbook</div>
+  <div class="finale-url" id="finale-url">&#9658; BYQQA.COM &#9668;</div>
+  <div class="finale-sub" id="finale-newsletter" style="margin-top: 15px; color: #ffb000; transition-delay: 2s;">
+    Subscribe to the newsletter at byqqa.beehiiv.com
+  </div>
+</div>
+
+<script>
+// ========================================
+// BYQQA RETRO ANIMATION ENGINE
+// The Creator Ownership Playbook
+// ========================================
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let audioEnabled = true;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new AudioCtx();
+  }
+}
+
+// Retro sound effects
+function playBeep(freq = 800, duration = 0.1, type = 'square', volume = 0.08) {
+  if (!audioEnabled || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playBootSound() {
+  playBeep(523, 0.15, 'square', 0.06);
+  setTimeout(() => playBeep(659, 0.15, 'square', 0.06), 150);
+  setTimeout(() => playBeep(784, 0.15, 'square', 0.06), 300);
+  setTimeout(() => playBeep(1047, 0.3, 'square', 0.06), 450);
+}
+
+function playStartup95() {
+  const notes = [523, 392, 440, 262];
+  const durations = [0.4, 0.4, 0.4, 0.8];
+  let time = 0;
+  notes.forEach((note, i) => {
+    setTimeout(() => playBeep(note, durations[i], 'sine', 0.05), time);
+    time += durations[i] * 600;
+  });
+}
+
+function playTypeSound() {
+  playBeep(800 + Math.random() * 400, 0.03, 'square', 0.02);
+}
+
+function playErrorSound() {
+  playBeep(200, 0.3, 'square', 0.08);
+  setTimeout(() => playBeep(150, 0.5, 'square', 0.08), 300);
+}
+
+function playDialogSound() {
+  playBeep(600, 0.1, 'square', 0.06);
+  setTimeout(() => playBeep(400, 0.1, 'square', 0.06), 100);
+}
+
+// Audio toggle
+document.getElementById('audioToggle').addEventListener('click', () => {
+  initAudio();
+  audioEnabled = !audioEnabled;
+  document.getElementById('audioToggle').textContent =
+    audioEnabled ? '[SFX: ON] Press to toggle' : '[SFX: OFF] Press to toggle';
+});
+
+// ========================================
+// SCENE MANAGEMENT
+// ========================================
+const scenes = [];
+let currentSceneIndex = -1;
+const totalDuration = 62000; // ~62 seconds total
+
+function showScene(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  const scene = document.getElementById(id);
+  if (scene) scene.classList.add('active');
+}
+
+function triggerGlitch() {
+  const overlay = document.getElementById('glitchOverlay');
+  overlay.classList.add('active');
+  setTimeout(() => overlay.classList.remove('active'), 450);
+}
+
+function updateProgress(elapsed) {
+  const pct = Math.min((elapsed / totalDuration) * 100, 100);
+  document.getElementById('videoProgress').style.width = pct + '%';
+}
+
+// ========================================
+// TYPING EFFECT
+// ========================================
+function typeText(element, text, speed = 30, callback = null) {
+  let i = 0;
+  element.textContent = '';
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      element.textContent += text[i];
+      if (i % 3 === 0) playTypeSound();
+      i++;
+    } else {
+      clearInterval(interval);
+      if (callback) callback();
+    }
+  }, speed);
+  return interval;
+}
+
+function typeTextHTML(element, text, speed = 30, callback = null) {
+  let i = 0;
+  element.innerHTML = '';
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      element.innerHTML = text.substring(0, i + 1) + '<span class="typewriter-cursor"></span>';
+      if (i % 3 === 0) playTypeSound();
+      i++;
+    } else {
+      clearInterval(interval);
+      element.innerHTML = text;
+      if (callback) callback();
+    }
+  }, speed);
+  return interval;
+}
+
+// ========================================
+// SCENE IMPLEMENTATIONS
+// ========================================
+
+// SCENE 1: BIOS POST
+async function sceneBios() {
+  showScene('scene-bios');
+  const el = document.getElementById('bios-text');
+  const lines = [
+    'BYQQA BIOS v3.0  (C) 2024 BYQQA Systems Inc.',
+    'Creator Engine (tm) Processor @ 10GHz',
+    '',
+    'Memory Test:   1048576K OK',
+    'Content Cache: 512MB ................ OK',
+    'Audience Bus:  DETECTED',
+    'Revenue Ctrl:  ACTIVE',
+    '',
+    'Detecting Primary Hard Drive....',
+    'HDD0: BYQQA Creator Vault - 2TB [OWNERSHIP MODE]',
+    'HDD1: Newsletter Archive - 500GB [CAPITAL READY]',
+    '',
+    'Initializing Creator Ownership Protocol...',
+    'Loading BYQQA.SYS...',
+    'Loading CAPITAL.DRV...',
+    'Loading CONTENT.EXE...',
+    '',
+    'Press DEL to enter SETUP, F2 for PLAYBOOK...',
+  ];
+
+  let output = '';
+  for (let i = 0; i < lines.length; i++) {
+    output += lines[i] + '\n';
+    el.innerHTML = output + '<span class="bios-cursor"></span>';
+    playBeep(1000, 0.02, 'square', 0.02);
+    await sleep(120 + Math.random() * 80);
+  }
+  await sleep(800);
+}
+
+// SCENE 2: DOS COMMANDS
+async function sceneDos() {
+  showScene('scene-dos');
+  triggerGlitch();
+  const el = document.getElementById('dos-text');
+
+  const commands = [
+    { prompt: 'C:\\>', cmd: 'cd BYQQA', delay: 600 },
+    { prompt: 'C:\\BYQQA>', cmd: 'dir', delay: 400 },
+    { prompt: '', cmd: '', delay: 100 },
+    { prompt: '', cmd: ' Volume in drive C is CREATOR_CAPITAL', delay: 50 },
+    { prompt: '', cmd: ' Directory of C:\\BYQQA\\', delay: 50 },
+    { prompt: '', cmd: '', delay: 50 },
+    { prompt: '', cmd: '  PLAYBK   TXT     42,069   02-25-26  content-to-capital', delay: 80 },
+    { prompt: '', cmd: '  OWNRSHP  EXE    128,000   02-25-26  ownership-protocol', delay: 80 },
+    { prompt: '', cmd: '  CREATOR  DAT    256,000   02-25-26  creator-economy-db', delay: 80 },
+    { prompt: '', cmd: '  CAPITAL  SYS     64,000   02-25-26  revenue-systems', delay: 80 },
+    { prompt: '', cmd: '  BRAND    DRV     32,000   02-25-26  brand-equity-driver', delay: 80 },
+    { prompt: '', cmd: '  AUDIENC  NET    512,000   02-25-26  audience-network', delay: 80 },
+    { prompt: '', cmd: '       6 file(s)    1,034,069 bytes', delay: 100 },
+    { prompt: '', cmd: '', delay: 200 },
+    { prompt: 'C:\\BYQQA>', cmd: 'OWNRSHP.EXE /init --playbook', delay: 800 },
+    { prompt: '', cmd: '', delay: 100 },
+    { prompt: '', cmd: '  [################] 100%  OWNERSHIP PROTOCOL LOADED', delay: 1200 },
+    { prompt: '', cmd: '  STATUS: You own your content. You own your audience.', delay: 200 },
+    { prompt: '', cmd: '  STATUS: Ready to convert CONTENT -> CAPITAL', delay: 200 },
+    { prompt: '', cmd: '', delay: 300 },
+    { prompt: 'C:\\BYQQA>', cmd: 'win95 /byqqa', delay: 600 },
+    { prompt: '', cmd: '  Starting BYQQA OS 95...', delay: 400 },
+  ];
+
+  let output = '';
+  for (const line of commands) {
+    if (line.prompt) {
+      output += line.prompt;
+      el.innerHTML = output + '<span class="dos-cursor"></span>';
+      await sleep(200);
+      // Type command character by character
+      for (const char of line.cmd) {
+        output += char;
+        el.innerHTML = output + '<span class="dos-cursor"></span>';
+        playTypeSound();
+        await sleep(40);
+      }
+      output += '\n';
+    } else {
+      output += line.cmd + '\n';
+    }
+    el.innerHTML = output + '<span class="dos-cursor"></span>';
+    if (line.cmd.includes('####')) {
+      playBeep(440, 0.5, 'sine', 0.04);
+    }
+    await sleep(line.delay);
+  }
+  await sleep(600);
+}
+
+// SCENE 3: WIN95 BOOT
+async function sceneWin95Boot() {
+  showScene('scene-win95-boot');
+  triggerGlitch();
+  playStartup95();
+  await sleep(4000);
+}
+
+// SCENE 4a: DESKTOP + NOTEPAD (The Playbook Intro)
+async function sceneNotepad() {
+  showScene('scene-desktop');
+  // Animate desktop icons appearing
+  const icons = document.querySelectorAll('.desktop-icon');
+  for (const icon of icons) {
+    icon.style.opacity = '1';
+    icon.style.transition = 'opacity 0.3s';
+    playBeep(600, 0.05, 'square', 0.03);
+    await sleep(200);
+  }
+  await sleep(500);
+
+  // Open Notepad
+  const notepad = document.getElementById('notepad-win');
+  hideAllWindows();
+  notepad.classList.add('visible');
+  playBeep(800, 0.1, 'square', 0.04);
+  await sleep(300);
+
+  const content = document.getElementById('notepad-content');
+  const text = `THE CREATOR OWNERSHIP PLAYBOOK
+================================
+From Content to Capital
+by BYQQA
+
+> Stop renting. Start OWNING.
+
+Every creator starts the same way:
+posting content on platforms they
+don't control. Algorithm changes?
+Your reach vanishes overnight.
+
+The playbook is simple:
+
+1. OWN your audience (email > followers)
+2. OWN your distribution (newsletter > feed)
+3. OWN your revenue (products > sponsorships)
+4. OWN your brand equity (IP > clout)
+
+Content is the input.
+CAPITAL is the output.
+
+This isn't about going viral.
+It's about building something
+that COMPOUNDS.
+
+[Loading next chapter...]`;
+
+  await new Promise(resolve => typeTextHTML(content, text, 22, resolve));
+  await sleep(1500);
+}
+
+// SCENE 4b: CMD Window (Stats)
+async function sceneStats() {
+  hideAllWindows();
+  const cmd = document.getElementById('cmd-win');
+  cmd.classList.add('visible');
+  triggerGlitch();
+  playBeep(400, 0.15, 'square', 0.05);
+  await sleep(300);
+
+  const content = document.getElementById('cmd-content');
+  const lines = [
+    'C:\\BYQQA> Creator_Stats.exe --report 2026',
+    '',
+    '  ╔══════════════════════════════════════════════╗',
+    '  ║   CREATOR ECONOMY OWNERSHIP REPORT - 2026   ║',
+    '  ╠══════════════════════════════════════════════╣',
+    '  ║                                              ║',
+    '  ║  Creators who OWN audience:                  ║',
+    '  ║  ██████████░░░░░░░░░░  47%                   ║',
+    '  ║                                              ║',
+    '  ║  Revenue from OWNED channels:                ║',
+    '  ║  █████████████░░░░░░░  63% (+22% YoY)        ║',
+    '  ║                                              ║',
+    '  ║  Newsletter revenue growth:                  ║',
+    '  ║  ████████████████████  138% !! HOT            ║',
+    '  ║                                              ║',
+    '  ║  Avg. time to first $1 (newsletter):         ║',
+    '  ║  66 DAYS  <<<  [Down from 120 days]          ║',
+    '  ║                                              ║',
+    '  ║  Platform-dependent creators at risk:        ║',
+    '  ║  ████████████████░░░░  78%  ⚠ WARNING        ║',
+    '  ║                                              ║',
+    '  ╠══════════════════════════════════════════════╣',
+    '  ║  VERDICT: Own your stack. Build capital.     ║',
+    '  ║  STATUS:  BYQQA playbook = loaded.           ║',
+    '  ╚══════════════════════════════════════════════╝',
+    '',
+    '  Press any key to continue...',
+  ];
+
+  let output = '';
+  for (const line of lines) {
+    output += line + '\n';
+    content.textContent = output;
+    if (line.includes('██')) {
+      playBeep(300 + Math.random() * 200, 0.05, 'square', 0.03);
+    }
+    await sleep(100);
+  }
+  await sleep(2000);
+}
+
+// SCENE 4c: Explorer (Playbook Chapters)
+async function sceneExplorer() {
+  hideAllWindows();
+  const explorer = document.getElementById('explorer-win');
+  explorer.classList.add('visible');
+  playBeep(600, 0.1, 'square', 0.04);
+  await sleep(400);
+
+  // Sidebar folders
+  const sidebar = document.getElementById('explorer-sidebar');
+  const folders = [
+    '&#128194; Desktop',
+    '&#128194; BYQQA',
+    '  &#128194; Playbook',
+    '  &#128194; Templates',
+    '  &#128194; Revenue',
+    '&#128194; My Content',
+    '&#128194; Audience_DB',
+  ];
+
+  for (const folder of folders) {
+    const div = document.createElement('div');
+    div.className = 'folder-item';
+    div.innerHTML = folder;
+    sidebar.appendChild(div);
+    await sleep(150);
+    div.style.opacity = '1';
+  }
+
+  // Main area files
+  const main = document.getElementById('explorer-main');
+  const files = [
+    { icon: '&#128196;', name: 'Ch1_Own_Your_Audience.doc' },
+    { icon: '&#128196;', name: 'Ch2_Email_Over_Followers.doc' },
+    { icon: '&#128196;', name: 'Ch3_Newsletter_Revenue.doc' },
+    { icon: '&#128200;', name: 'Ch4_Monetization_Map.xls' },
+    { icon: '&#128196;', name: 'Ch5_Brand_As_Capital.doc' },
+    { icon: '&#128196;', name: 'Ch6_Product_Playbook.doc' },
+    { icon: '&#127912;', name: 'BYQQA_Framework.bmp' },
+    { icon: '&#128190;', name: 'Creator_Stack.exe' },
+    { icon: '&#128196;', name: 'Ch7_Exit_Strategy.doc' },
+    { icon: '&#128202;', name: 'Revenue_Dashboard.xls' },
+    { icon: '&#128196;', name: 'README.txt' },
+    { icon: '&#128274;', name: 'SECRET_SAUCE.zip' },
+  ];
+
+  for (const file of files) {
+    const div = document.createElement('div');
+    div.className = 'file-item';
+    div.innerHTML = `<div class="file-icon">${file.icon}</div><span>${file.name}</span>`;
+    main.appendChild(div);
+    await sleep(200);
+    div.classList.add('visible');
+    playBeep(900, 0.03, 'square', 0.02);
+  }
+  await sleep(2000);
+}
+
+// SCENE 4d: Paint (Brand Visual)
+async function scenePaint() {
+  hideAllWindows();
+  const paint = document.getElementById('paint-win');
+  paint.classList.add('visible');
+  playBeep(700, 0.1, 'square', 0.04);
+  await sleep(300);
+
+  // Setup color palette
+  const palette = document.getElementById('colorPalette');
+  const colors = ['#000','#808080','#800000','#808000','#008000','#008080',
+    '#000080','#800080','#ff0000','#ffff00','#00ff00','#00ffff',
+    '#0000ff','#ff00ff','#ff6b35','#ffd700','#fff','#c0c0c0'];
+  colors.forEach(c => {
+    const swatch = document.createElement('div');
+    swatch.className = 'color-swatch';
+    swatch.style.background = c;
+    palette.appendChild(swatch);
+  });
+
+  // Animated drawing on canvas
+  const canvas = document.getElementById('paintCanvasEl');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Draw pixel art style brand visual
+  await drawBrandArt(ctx, canvas.width, canvas.height);
+  await sleep(2000);
+}
+
+async function drawBrandArt(ctx, w, h) {
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#1a0a2e');
+  grad.addColorStop(0.5, '#16213e');
+  grad.addColorStop(1, '#0f3460');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  await sleep(200);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,107,53,0.15)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 30) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+    await sleep(10);
+  }
+  for (let y = 0; y < h; y += 30) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+    await sleep(10);
+  }
+
+  // Draw "BYQQA" in pixel blocks
+  ctx.fillStyle = '#ff6b35';
+  ctx.font = 'bold 64px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Animate letter by letter
+  const letters = 'BYQQA';
+  const startX = w/2 - 160;
+  ctx.font = 'bold 56px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+
+  for (let i = 0; i < letters.length; i++) {
+    // Shadow
+    ctx.fillStyle = '#000';
+    ctx.fillText(letters[i], w/2 - 112 + i * 56 + 3, 80 + 3);
+    // Letter
+    ctx.fillStyle = '#ff6b35';
+    ctx.fillText(letters[i], w/2 - 112 + i * 56, 80);
+    playBeep(400 + i * 100, 0.1, 'square', 0.04);
+    await sleep(200);
+  }
+
+  // Subtitle
+  ctx.font = '18px "Press Start 2P", monospace';
+  ctx.fillStyle = '#ffd700';
+  ctx.fillText('FROM CONTENT TO CAPITAL', w/2, 140);
+  await sleep(300);
+
+  // Draw the ownership flow diagram
+  ctx.font = '14px "VT323", monospace';
+  ctx.fillStyle = '#33ff33';
+
+  const boxes = [
+    { x: 80, y: 190, w: 120, h: 40, text: 'CONTENT' },
+    { x: 260, y: 190, w: 120, h: 40, text: 'AUDIENCE' },
+    { x: 440, y: 190, w: 120, h: 40, text: 'OWNERSHIP' },
+    { x: 260, y: 270, w: 120, h: 40, text: 'CAPITAL' },
+  ];
+
+  for (const box of boxes) {
+    // Box
+    ctx.strokeStyle = '#33ff33';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
+    // Fill
+    ctx.fillStyle = 'rgba(51,255,51,0.1)';
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    // Text
+    ctx.fillStyle = '#33ff33';
+    ctx.font = '16px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(box.text, box.x + box.w/2, box.y + box.h/2 + 5);
+    playBeep(500, 0.08, 'square', 0.03);
+    await sleep(400);
+  }
+
+  // Arrows
+  ctx.strokeStyle = '#ff6b35';
+  ctx.lineWidth = 3;
+
+  // Content -> Audience
+  drawArrow(ctx, 200, 210, 260, 210);
+  await sleep(200);
+  // Audience -> Ownership
+  drawArrow(ctx, 380, 210, 440, 210);
+  await sleep(200);
+  // Ownership -> Capital (down and left)
+  ctx.beginPath();
+  ctx.moveTo(500, 230);
+  ctx.lineTo(500, 290);
+  ctx.lineTo(380, 290);
+  ctx.stroke();
+  drawArrowHead(ctx, 380, 290, 'left');
+  await sleep(200);
+
+  // Add sparkle text
+  ctx.font = '12px "VT323", monospace';
+  ctx.fillStyle = '#ffd700';
+  const sparkleTexts = [
+    { x: 140, y: 250, text: '> email list' },
+    { x: 300, y: 250, text: '> newsletters' },
+    { x: 480, y: 250, text: '> products' },
+    { x: 300, y: 320, text: '> REAL WEALTH' },
+  ];
+
+  for (const st of sparkleTexts) {
+    ctx.textAlign = 'center';
+    ctx.fillText(st.text, st.x, st.y);
+    await sleep(200);
+  }
+}
+
+function drawArrow(ctx, x1, y1, x2, y2) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  // Arrowhead
+  const angle = Math.atan2(y2-y1, x2-x1);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 10*Math.cos(angle-0.5), y2 - 10*Math.sin(angle-0.5));
+  ctx.lineTo(x2 - 10*Math.cos(angle+0.5), y2 - 10*Math.sin(angle+0.5));
+  ctx.closePath();
+  ctx.fillStyle = '#ff6b35';
+  ctx.fill();
+}
+
+function drawArrowHead(ctx, x, y, dir) {
+  ctx.beginPath();
+  if (dir === 'left') {
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 10, y - 6);
+    ctx.lineTo(x + 10, y + 6);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#ff6b35';
+  ctx.fill();
+}
+
+// SCENE: Dialog
+async function sceneDialog() {
+  hideAllWindows();
+  const dialog = document.getElementById('dialog-win');
+  dialog.classList.add('visible');
+  playDialogSound();
+
+  const text = document.getElementById('dialog-text');
+  text.innerHTML = `<b>SYSTEM ALERT:</b><br><br>
+    Your creator account is running in <b>RENTAL MODE</b>.<br><br>
+    Algorithms own your reach.<br>
+    Platforms own your audience.<br>
+    Sponsors own your revenue.<br><br>
+    Switch to <b style="color: #ff6b35;">OWNERSHIP MODE</b>?<br>
+    <small>[Recommended by BYQQA Playbook]</small>`;
+
+  await sleep(4000);
+}
+
+// SCENE: BSOD
+async function sceneBsod() {
+  showScene('scene-bsod');
+  triggerGlitch();
+  playErrorSound();
+
+  const el = document.getElementById('bsod-text');
+  const text = `A fatal exception OE has occurred at 0028:C0024FF0
+in VXD PLATFORM(01) + 00004FF0. The current creator
+was terminated by an ALGORITHM_CHANGE.
+
+*  Press any key to reclaim your audience.
+*  Press CTRL+ALT+DEL to restart your creator journey.
+
+You will lose all unsaved followers that you do not
+own through email. It is strongly recommended that
+you switch to OWNERSHIP MODE before continuing.
+
+The Creator Ownership Playbook has been loaded at:
+C:\\BYQQA\\PLAYBOOK.EXE
+
+Press any key to continue to BYQQA _`;
+
+  let output = '';
+  for (const char of text) {
+    output += char;
+    el.textContent = output;
+    if (char !== ' ' && char !== '\n') {
+      playBeep(200, 0.01, 'square', 0.01);
+    }
+    await sleep(20);
+  }
+  await sleep(3000);
+}
+
+// SCENE: FINALE
+async function sceneFinale() {
+  showScene('scene-finale');
+  triggerGlitch();
+  await sleep(500);
+
+  playBootSound();
+
+  document.getElementById('finale-logo').classList.add('visible');
+  await sleep(800);
+  document.getElementById('finale-tagline').classList.add('visible');
+  await sleep(600);
+  document.getElementById('finale-sub').classList.add('visible');
+  await sleep(800);
+  document.getElementById('finale-url').classList.add('visible');
+  await sleep(500);
+  document.getElementById('finale-newsletter').classList.add('visible');
+
+  // Flickering effect on logo
+  const logo = document.getElementById('finale-logo');
+  for (let i = 0; i < 5; i++) {
+    await sleep(200);
+    logo.style.textShadow = `${4+Math.random()*4}px ${4+Math.random()*4}px 0 #000, ${-1-Math.random()*3}px ${-1-Math.random()*3}px 0 #ffd700, 0 0 ${20+Math.random()*20}px rgba(255,107,53,0.5)`;
+  }
+
+  await sleep(5000);
+}
+
+// ========================================
+// UTILITIES
+// ========================================
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function hideAllWindows() {
+  document.querySelectorAll('.win95-window').forEach(w => w.classList.remove('visible'));
+}
+
+// ========================================
+// MAIN SEQUENCE
+// ========================================
+async function runAnimation() {
+  initAudio();
+  const startTime = Date.now();
+
+  // Update progress bar
+  const progressInterval = setInterval(() => {
+    updateProgress(Date.now() - startTime);
+  }, 500);
+
+  // Scene 1: BIOS POST
+  await sceneBios();
+
+  // Scene 2: DOS Commands
+  await sceneDos();
+
+  // Scene 3: Win95 Boot
+  await sceneWin95Boot();
+
+  // Scene 4a: Notepad - Playbook
+  await sceneNotepad();
+
+  // Scene 4b: CMD - Stats
+  await sceneStats();
+
+  // Scene 4c: Explorer - Chapters
+  await sceneExplorer();
+
+  // Scene 4d: Paint - Brand Visual
+  await scenePaint();
+
+  // Scene 4e: Dialog
+  await sceneDialog();
+
+  // Scene 5: BSOD
+  await sceneBsod();
+
+  // Scene 6: Finale
+  await sceneFinale();
+
+  clearInterval(progressInterval);
+  updateProgress(totalDuration);
+}
+
+// Start on click (needed for audio context)
+document.addEventListener('click', function startOnce() {
+  document.removeEventListener('click', startOnce);
+  initAudio();
+  runAnimation();
+}, { once: false });
+
+// Also auto-start after a brief delay (without audio)
+setTimeout(() => {
+  if (document.querySelector('.scene.active') === null) {
+    runAnimation();
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
